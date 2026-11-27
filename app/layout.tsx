@@ -13,9 +13,41 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = "https://konshu-bangohan.vercel.app";
+const siteTitle = "今週の晩ご飯どうする？｜共働き子育て家庭の週間献立提案ツール";
+const siteDescription =
+  "共働き子育て家庭向けの週間献立提案ツール。人数と好みに合わせて今週の晩ご飯と副菜を提案し、買い物リストまで自動で作成します。冷蔵庫の在庫に合わせた提案、お気に入り・履歴機能で、毎週の献立決めを時短できます。";
+
 export const metadata: Metadata = {
-  title: "今週の晩ご飯どうする？",
-  description: "共働き家庭向け献立提案ツール",
+  metadataBase: new URL(siteUrl),
+  title: siteTitle,
+  description: siteDescription,
+
+  alternates: {
+    canonical: "/",
+  },
+
+  openGraph: {
+    type: "website",
+    locale: "ja_JP",
+    url: siteUrl,
+    siteName: "今週の晩ご飯どうする？",
+    title: siteTitle,
+    description: siteDescription,
+    images: [
+      {
+        url: "/icon.png",
+        alt: "今週の晩ご飯どうする？",
+      },
+    ],
+  },
+
+  twitter: {
+    card: "summary",
+    title: siteTitle,
+    description: siteDescription,
+    images: ["/icon.png"],
+  },
 
   verification: {
     google: "xKO_EJwT7p0A_8sqH5eiTjyS6duTpu4CBOu6ycze-Nw",

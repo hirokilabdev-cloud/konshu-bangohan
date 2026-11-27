@@ -1725,7 +1725,7 @@ export default function Home() {
               <a
                 href={YOSHIKEI_URL}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="sponsored noopener noreferrer"
                 onClick={() => {
                   if (typeof window !== "undefined") {
                     window.gtag?.("event", "affiliate_click", {
@@ -1754,7 +1754,7 @@ export default function Home() {
               <a
                 href={WATAMI_URL}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="sponsored noopener noreferrer"
                 onClick={() => {
                   window.gtag?.("event", "affiliate_click", {
                     affiliate_name: "watami",
@@ -1769,6 +1769,12 @@ export default function Home() {
           </div>
         </div>
       </div>
+      <footer className="mx-auto mt-6 w-full max-w-2xl pb-4 text-center text-sm text-gray-500">
+        <a href="/privacy" className="underline hover:text-gray-700">
+          プライバシーポリシー
+        </a>
+        <p className="mt-2">今週の晩ご飯どうする？</p>
+      </footer>
     </main>
   );
 }

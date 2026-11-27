@@ -324,6 +324,14 @@ export default function Home() {
 
     setCandidateMenus(newCandidates);
     setHasGeneratedCandidates(true);
+
+    if (typeof window !== "undefined") {
+      window.gtag?.("event", "generate_candidates", {
+        candidate_count: newCandidates.length,
+        tag_count: selectedTags.length,
+        stock_count: stockIngredients.length,
+      });
+    }
   };
 
   /**
@@ -360,6 +368,12 @@ export default function Home() {
         (candidateMenu) => candidateMenu.name !== menu.name
       )
     );
+
+    if (typeof window !== "undefined") {
+      window.gtag?.("event", "adopt_menu", {
+        adopted_count: adoptedMenus.length + 1,
+      });
+    }
   };
   /**
    * メニューの採用をキャンセルする
@@ -1846,6 +1860,10 @@ export default function Home() {
         </div>
       </div>
       <footer className="mx-auto mt-6 w-full max-w-2xl pb-4 text-center text-sm text-gray-500">
+        <a href="/guide/weekly-menu" className="underline hover:text-gray-700">
+          一週間の献立の決め方
+        </a>
+        <span className="mx-2">｜</span>
         <a href="/privacy" className="underline hover:text-gray-700">
           プライバシーポリシー
         </a>

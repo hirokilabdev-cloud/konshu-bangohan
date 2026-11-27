@@ -234,17 +234,93 @@ export default function Home() {
       adoptedMenus.map((menu) => menu.name)
     );
 
-    const availableMenus = menuPool.filter(
+    // 好みタグで絞り込む（該当がなければ全メニューを対象にする）
+    const tagMatchedMenus = menuPool.filter((menu) =>
+      selectedTags.every((tag) => menu.tags.includes(tag))
+    );
+
+    const baseMenus =
+      tagMatchedMenus.length > 0 ? tagMatchedMenus : menuPool;
+
+    const availableMenus = baseMenus.filter(
       (menu) => !adoptedMenuNames.has(menu.name)
     );
 
-    // 配列をシャッフル
-    const shuffledMenus = [...availableMenus].sort(
-      () => Math.random() - 0.5
+    // 設定に応じた重み付け（お気に入り多め・冷蔵庫の在庫優先）
+    const weightOf = (menu: Menu) => {
+      let weight = 1;
+
+      if (
+        favoriteMode === "prefer" &&
+        favoriteMenus.includes(menu.name)
+      ) {
+        weight += 2;
+      }
+
+      if (preferStockMenus) {
+        const stockScore = getStockMatchScore(menu);
+
+        if (stockScore > 0) {
+          weight += 1 + stockScore;
+        }
+      }
+
+      return weight;
+    };
+
+    // 重み付きシャッフル（重みが大きいものほど先に来やすい）
+    const weightedShuffle = (menus: Menu[]) =>
+      menus
+        .map((menu) => ({
+          menu,
+          key: Math.pow(Math.random(), 1 / weightOf(menu)),
+        }))
+        .sort((a, b) => b.key - a.key)
+        .map((item) => item.menu);
+
+    // 前回の献立は後回しにする（候補が足りない場合は補充に使う）
+    const avoidNames = avoidLastMenus ? lastGeneratedMenus : [];
+
+    const primaryMenus = availableMenus.filter(
+      (menu) => !avoidNames.includes(menu.name)
+    );
+    const avoidedMenus = availableMenus.filter((menu) =>
+      avoidNames.includes(menu.name)
     );
 
+    let orderedMenus: Menu[];
+
+    if (favoriteMode === "only") {
+      // お気に入りだけ：お気に入りを先に、足りない分は通常メニューで補完
+      const favoritePrimary = primaryMenus.filter((menu) =>
+        favoriteMenus.includes(menu.name)
+      );
+
+      if (favoritePrimary.length > 0) {
+        const otherPrimary = primaryMenus.filter(
+          (menu) => !favoriteMenus.includes(menu.name)
+        );
+
+        orderedMenus = [
+          ...weightedShuffle(favoritePrimary),
+          ...weightedShuffle(otherPrimary),
+          ...weightedShuffle(avoidedMenus),
+        ];
+      } else {
+        orderedMenus = [
+          ...weightedShuffle(primaryMenus),
+          ...weightedShuffle(avoidedMenus),
+        ];
+      }
+    } else {
+      orderedMenus = [
+        ...weightedShuffle(primaryMenus),
+        ...weightedShuffle(avoidedMenus),
+      ];
+    }
+
     // 指定された候補数だけ取得
-    const newCandidates = shuffledMenus.slice(0, candidateCount);
+    const newCandidates = orderedMenus.slice(0, candidateCount);
 
     setCandidateMenus(newCandidates);
     setHasGeneratedCandidates(true);

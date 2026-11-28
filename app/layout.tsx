@@ -36,17 +36,19 @@ export const metadata: Metadata = {
     description: siteDescription,
     images: [
       {
-        url: "/icon.png",
+        url: "/ogp.png",
+        width: 1200,
+        height: 630,
         alt: "今週の晩ご飯どうする？",
       },
     ],
   },
 
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: siteTitle,
     description: siteDescription,
-    images: ["/icon.png"],
+    images: ["/ogp.png"],
   },
 
   verification: {
